@@ -1,0 +1,19 @@
+[project]
+name = "extra_cfgpp"
+description = "Extra CFG++ samplers. Works for RF."
+version = "1.0.0"
+authors = [{ name = "xxiiyu" }]
+readme = "README.md"
+license = { file = "LICENSE" }
+
+
+[project.urls]
+Repository = "https://github.com/xxiiyu/extra_cfgpp"
+#  Used by Comfy Registry https://registry.comfy.org
+
+[tool.comfy]
+PublisherId = "xxiiyu"
+DisplayName = "extra_cfgpp"
+Icon = ""
+includes = []
+# "requires-comfyui" = ">=1.0.0"  # ComfyUI version compatibility
