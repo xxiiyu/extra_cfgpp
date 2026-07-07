@@ -1,28 +1,39 @@
 # pyright: reportUnknownMemberType=false
 from functools import partial
-from . import extras, fixes
 
+from . import extras
+from . import fixes
+from . import speedy
+from . import test
 
 # add samplers
 def add_samplers():
     from comfy.samplers import SAMPLER_NAMES, k_diffusion_sampling
 
-    extra_samplers = {
-        ### cfg++
-        "exp_heun_2_x0": extras.sample_exp_heun_2_x0_cfg_pp,
-        "exp_heun_2_x0_sde": extras.sample_exp_heun_2_x0_sde_cfg_pp,
-        "er_sde": extras.sample_er_sde_cfg_pp,
-        "seeds_2": extras.sample_seeds_2_cfg_pp,
-        "seeds_3": extras.sample_seeds_3_cfg_pp,
-        "sa_solver": extras.sample_sa_solver_cfg_pp,
-        "sa_solver_pece": partial(extras.sample_sa_solver_cfg_pp, use_pece=True),
-        "dpmpp_2s_ancestral_RF": fixes.sample_dpmpp_2s_ancestral_RF_cfg_pp,
-        "dpmpp_2m_RF": fixes.sample_dpmpp_2m_cfg_pp,
-        "res_multistep_RF": partial(fixes.res_multistep_RF, eta=0, cfg_pp=True),
-        "res_multistep_ancestral_RF": partial(fixes.res_multistep_RF, cfg_pp=True),
-        "gradient_estimation_RF": fixes.sample_gradient_estimation_cfg_pp,
+    samplers_extra = {
+        f"extras/{name.removeprefix('sample_')}": fn
+        for name, fn in vars(extras).items()
+        if name.startswith("sample_") and name.endswith('cfg_pp')
     }
+    samplers_fixes = {
+        f"fixes/{name.removeprefix('sample_')}": fn
+        for name, fn in vars(fixes).items()
+        if name.startswith('sample_') and name.endswith('cfg_pp') and "RF" not in name
+    }
+    samplers_speedy = {
+        f"speedy/{name.removeprefix('sample_')}": fn
+        for name, fn in vars(speedy).items()
+        if name.startswith('sample_') and name.endswith('cfg_pp') 
+    }
+    samplers_test = {
+        f"test/{name.removeprefix('sample_')}": fn
+        for name, fn in vars(test).items()
+        if name.startswith('sample_') and name.endswith('cfg_pp') and "RF" not in name
+    }
+
+    extra_samplers = samplers_extra | samplers_fixes | samplers_speedy | samplers_test
     extra_samplers = {f"extra_cfg_pp/{k}": v for k, v in extra_samplers.items()}
+    extra_samplers.pop('extra_cfg_pp/fixes/res_multistep_ancestral_cfg_pp')
     for name, fn in extra_samplers.items():
         if name not in SAMPLER_NAMES:
             SAMPLER_NAMES.append(name)
